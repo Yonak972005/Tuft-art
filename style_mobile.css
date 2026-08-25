@@ -17,10 +17,7 @@ body::-webkit-scrollbar {
     display: none;
 }
 
-/* MÓVIL
-0px - 600px
-Diseño base
-*/
+/* Reglas base para móvil y tablet. */
 
 /* Barra superior y encabezado. */
 .top-redes{
@@ -139,11 +136,6 @@ Diseño base
 .navbar-mobile a:hover,
 .navbar-mobile a:focus-visible {
     color: #e63946;
-}
-
-.navbar a[href*="sobre-nosotros"],
-.navbar-mobile a[href*="sobre-nosotros"] {
-    display: none;
 }
 
 .menu-toggle {
@@ -442,7 +434,6 @@ Diseño base
 .card-product img{
     width: 80%;
     display: block;
-    margin: 0 auto;
     margin: 10px auto 10px auto;
 }
 
@@ -484,6 +475,25 @@ Diseño base
     font-family: 'Fredoka', sans-serif;
     font-size: 20px;
     font-weight: 700;
+}
+
+.product-whatsapp {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background-color: #25d366;
+    color: #111111;
+    font-family: 'Signika', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.product-whatsapp:hover,
+.product-whatsapp:focus-visible {
+    background-color: #1da851;
+    color: #ffffff;
 }
 
 .about-section,
@@ -553,13 +563,6 @@ Diseño base
 .contact-links a:hover,
 .contact-links a:focus-visible {
     color: #e63946;
-}
-
-/* TABLET
-601px - 899px
-*/
-@media (min-width: 601px) {
-
 }
 
 

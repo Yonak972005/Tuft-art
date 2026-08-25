@@ -59,6 +59,13 @@ function renderProduct(product) {
     const price = Number.isFinite(numericPrice) && numericPrice >= 0
         ? `$${numericPrice.toLocaleString("es-CO")}`
         : "Consultar precio";
+    const message = [
+        `Quiero esta alfombra: ${product.name || "Alfombra personalizada"}.`,
+        `Descripción: ${product.description || "Sin descripción"}.`,
+        `Medidas: ${product.dimensions || "Por definir"}.`,
+        `Precio: ${price}.`
+    ].join(" ");
+    const whatsappUrl = `https://wa.me/573209162439?text=${encodeURIComponent(message)}`;
 
     return `    <article class="card-product">
         <img src="${escapeHtml(product.image || "images/cloud-upload-signal.svg")}" alt="${escapeHtml(product.name || "Alfombra")}" loading="lazy">
@@ -67,6 +74,7 @@ function renderProduct(product) {
             <p class="description-product">${escapeHtml(product.description)}</p>
             <p class="dimensions">${escapeHtml(product.dimensions)}</p>
             <p class="price">${price}</p>
+            <a class="product-whatsapp" href="${whatsappUrl}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
         </div>
     </article>`;
 }

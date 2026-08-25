@@ -237,10 +237,4 @@
     gap: 36px;
 }
 
-/* TV / PANTALLAS GRANDES
-1441px en adelante
-*/
-@media (min-width: 1441px) {
-
-}
 }

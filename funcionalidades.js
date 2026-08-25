@@ -51,6 +51,7 @@ function createProductCard(product) {
     const image = document.createElement("img");
     image.src = product.image || "images/cloud-upload-signal.svg";
     image.alt = product.name || "Alfombra";
+    image.loading = "lazy";
 
     const details = document.createElement("div");
     details.innerHTML = `
@@ -68,6 +69,23 @@ function createProductCard(product) {
         ? `$${Number(product.price).toLocaleString("es-CO")}`
         : "Consultar precio";
 
+    const whatsappLink = document.createElement("a");
+    whatsappLink.className = "product-whatsapp";
+    const productPrice = product.price
+        ? `$${Number(product.price).toLocaleString("es-CO")}`
+        : "Consultar precio";
+    const message = [
+        `Quiero esta alfombra: ${product.name || "Alfombra personalizada"}.`,
+        `Descripción: ${product.description || "Sin descripción"}.`,
+        `Medidas: ${product.dimensions || "Por definir"}.`,
+        `Precio: ${productPrice}.`
+    ].join(" ");
+    whatsappLink.href = `https://wa.me/573209162439?text=${encodeURIComponent(message)}`;
+    whatsappLink.target = "_blank";
+    whatsappLink.rel = "noopener noreferrer";
+    whatsappLink.textContent = "WhatsApp";
+
+    details.append(whatsappLink);
     card.append(image, details);
     return card;
 }
@@ -91,7 +109,7 @@ async function loadProducts() {
         productsContainer.replaceChildren(fragment);
     } catch (error) {
         console.error("Error al cargar el catálogo:", error);
-        productsContainer.textContent = "No se pudo cargar el catálogo.";
+        // Conserva las tarjetas generadas en HTML como respaldo si el CSV no responde.
     }
 }
 

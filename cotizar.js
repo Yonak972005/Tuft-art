@@ -3,7 +3,7 @@ const imageInput = document.getElementById("design-image");
 const imagePreview = document.getElementById("image-preview");
 const statusMessage = document.getElementById("quote-status");
 
-// Este archivo solo se carga en cotizar.html; evita fallos si se reutiliza en otra página.
+// Este archivo se carga únicamente en cotizar.html.
 if (!quoteForm || !imageInput || !imagePreview || !statusMessage) {
     throw new Error("Faltan elementos del formulario de cotización.");
 }
@@ -67,16 +67,19 @@ imageInput.addEventListener("change", () => {
     const file = imageInput.files[0];
     if (!file) return;
 
-    validateImage(file).catch((error) => {
-        imageInput.value = "";
-        imagePreview.textContent = "Selecciona una imagen";
-        statusMessage.textContent = error;
-    });
-    const reader = new FileReader();
-    reader.addEventListener("load", () => {
-        imagePreview.innerHTML = `<img src="${reader.result}" alt="Vista previa del diseño seleccionado">`;
-    });
-    reader.readAsDataURL(file);
+    validateImage(file)
+        .then(() => {
+            const reader = new FileReader();
+            reader.addEventListener("load", () => {
+                imagePreview.innerHTML = `<img src="${reader.result}" alt="Vista previa del diseño seleccionado">`;
+            });
+            reader.readAsDataURL(file);
+        })
+        .catch((error) => {
+            imageInput.value = "";
+            imagePreview.textContent = "Selecciona una imagen";
+            statusMessage.textContent = error;
+        });
 });
 
 quoteForm.addEventListener("submit", async (event) => {

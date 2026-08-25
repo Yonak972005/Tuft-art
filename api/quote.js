@@ -22,8 +22,8 @@ function getImageDimensions(buffer, mimeType) {
         return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
     }
 
-    if (mimeType === "image/webp" && buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP") {
-        if (buffer.toString("ascii", 12, 16) === "VP8X") {
+    if (mimeType === "image/webp" && buffer.length >= 16 && buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP") {
+        if (buffer.toString("ascii", 12, 16) === "VP8X" && buffer.length >= 30) {
             return {
                 width: 1 + buffer.readUIntLE(24, 3),
                 height: 1 + buffer.readUIntLE(27, 3)
@@ -31,7 +31,7 @@ function getImageDimensions(buffer, mimeType) {
         }
     }
 
-    if (mimeType === "image/jpeg" && buffer.readUInt16BE(0) === 0xffd8) {
+    if (mimeType === "image/jpeg" && buffer.length >= 2 && buffer.readUInt16BE(0) === 0xffd8) {
         let offset = 2;
         while (offset + 9 < buffer.length) {
             if (buffer[offset] !== 0xff) {
@@ -162,7 +162,7 @@ async function sendWhatsApp(message, image) {
 }
 
 export default async function handler(request, response) {
-    // Punto de entrada de Vercel: valida la petición y notifica por ambos canales.
+    // Punto de entrada de Vercel: valida la petición y la envía por WhatsApp.
     if (request.method !== "POST") {
         response.status(405).json({ error: "Método no permitido." });
         return;

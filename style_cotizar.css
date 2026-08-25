@@ -4,7 +4,7 @@ body {
 }
 
 .quote-page {
-    width: min(92%, 900px);
+    width: min(92%, 700px);
     margin: 42px auto 70px;
 }
 
@@ -34,9 +34,9 @@ body {
 }
 
 .quote-form {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 280px;
-    gap: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
     padding: 30px;
     background: #fff;
     border: 1px solid #e7e0d5;
@@ -47,18 +47,18 @@ body {
 .quote-fields {
     display: flex;
     flex-direction: column;
+    gap: 15px;
 }
 
 .quote-fields label {
-    margin: 0 0 6px;
+    margin: 0;
     color: #111;
-    font: 600 17px 'Signika', sans-serif;
+    font: 600 16px 'Signika', sans-serif;
 }
 
 .quote-fields input,
 .quote-fields textarea {
     width: 100%;
-    margin-bottom: 17px;
     padding: 12px 14px;
     border: 1px solid #cfc8bd;
     border-radius: 7px;
@@ -69,6 +69,7 @@ body {
 
 .quote-fields textarea {
     resize: vertical;
+    min-height: 100px;
 }
 
 .quote-fields input:focus,
@@ -77,52 +78,21 @@ body {
     outline-offset: 1px;
 }
 
-.file-hint {
-    margin: -10px 0 0;
-    color: #666;
-    font: 14px 'Signika', sans-serif;
-}
-
-.image-preview-area > p {
-    margin: 0 0 8px;
-    color: #111;
-    font: 600 17px 'Signika', sans-serif;
-}
-
-.image-preview {
-    display: grid;
-    min-height: 220px;
-    place-items: center;
-    overflow: hidden;
-    padding: 10px;
-    border: 2px dashed #d5cec3;
-    border-radius: 8px;
-    color: #777;
-    text-align: center;
-    font: 16px 'Signika', sans-serif;
-}
-
-.image-preview img {
-    display: block;
-    width: 100%;
-    max-height: 300px;
-    object-fit: contain;
-}
-
 .quote-actions {
-    grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
 }
 
 .quote-button {
-    flex: 1 1 220px;
+    flex: 1 1 200px;
     padding: 13px 18px;
     border: 0;
     border-radius: 7px;
     cursor: pointer;
     font: 600 17px 'Fredoka', sans-serif;
+    background-color: #e63946;
+    color: #fff;
 }
 
 .quote-button:hover,
@@ -130,26 +100,25 @@ body {
     opacity: .86;
 }
 
+.quote-button-submit {
+    background-color: #e63946;
+    color: #fff;
+}
+
 .quote-status {
-    grid-column: 1 / -1;
     min-height: 22px;
-    margin: -8px 0 0;
+    margin: 0;
     color: #333;
     font: 16px 'Signika', sans-serif;
 }
 
-/* En pantallas pequeñas el formulario pasa a una sola columna. */
+/* En pantallas pequeñas */
 @media (max-width: 700px) {
     .quote-page {
         margin-top: 28px;
     }
 
     .quote-form {
-        grid-template-columns: 1fr;
         padding: 20px;
-    }
-
-    .image-preview-area {
-        order: -1;
     }
 }

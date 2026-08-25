@@ -25,7 +25,7 @@ function parseCSV(text) {
             row = [];
             value = "";
         } else {
-            value += char;
+            value += char;1
         }
     }
 
@@ -73,21 +73,29 @@ function createProductCard(product) {
     return card;
 }
 
-async function loadProducts() {
-    const container = document.querySelector(".products");
-    if (!container) return;
+async function loadProducts() { 
+    const container = document.querySelector(".products"); 
+    if (!container) return; 
 
-    try {
-        const res = await fetch(`${sheetCsvUrl}?v=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`Error: ${res.status}`);
-        const data = parseCSV(await res.text());
-        if (!data.length) throw new Error("Catálogo vacío");
-        const fragment = document.createDocumentFragment();
-        data.forEach(p => fragment.append(createProductCard(p)));
-        container.replaceChildren(fragment);
-    } catch (e) {
-        console.error(e);
-    }
+    try { 
+        const res = await fetch(`${sheetCsvUrl}?v=${Date.now()}`, { cache: "no-store" }); 
+        if (!res.ok) throw new Error(`Error: ${res.status}`); 
+
+        const data = parseCSV(await res.text()); 
+        if (!data.length) throw new Error("Catálogo vacío"); 
+
+        const limit = Number(container.dataset.limit);
+
+        const fragment = document.createDocumentFragment(); 
+
+        data.slice(0, limit).forEach(p => {
+            fragment.append(createProductCard(p));
+        });
+
+        container.replaceChildren(fragment); 
+    } catch (e) { 
+        console.error(e); 
+    } 
 }
 
 function setupMenu() {

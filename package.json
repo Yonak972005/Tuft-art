@@ -6,6 +6,7 @@
     "build:catalog": "node scripts/generar-catalogo.js"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "busboy": "^1.6.0"
   }
 }

@@ -112,13 +112,140 @@ body {
     font: 16px 'Signika', sans-serif;
 }
 
-/* En pantallas pequeñas */
-@media (max-width: 700px) {
+/* TABLET (700px - 1199px) */
+@media (min-width: 700px) and (max-width: 1199px) {
     .quote-page {
-        margin-top: 28px;
+        width: min(92%, 700px);
+        margin: 36px auto 50px;
+    }
+
+    .quote-intro h1 {
+        font-size: clamp(28px, 4vw, 40px);
     }
 
     .quote-form {
-        padding: 20px;
+        padding: 28px;
+        gap: 18px;
+    }
+
+    .quote-fields {
+        gap: 14px;
+    }
+
+    .quote-fields label {
+        font-size: 15px;
+        margin-bottom: 4px;
+    }
+
+    .quote-fields input,
+    .quote-fields textarea {
+        font-size: 15px;
+        padding: 11px 13px;
+    }
+
+    .quote-fields textarea {
+        min-height: 90px;
+    }
+
+    .quote-button {
+        padding: 12px 16px;
+        font-size: 16px;
+    }
+
+    .quote-status {
+        font-size: 15px;
+    }
+}
+
+/* DESKTOP (1200px - 1439px) */
+@media (min-width: 1200px) and (max-width: 1439px) {
+    .quote-page {
+        width: min(92%, 750px);
+        margin: 42px auto 60px;
+    }
+
+    .quote-intro h1 {
+        font-size: clamp(32px, 4.5vw, 44px);
+    }
+
+    .quote-intro > p:last-child {
+        font-size: 18px;
+    }
+
+    .quote-form {
+        padding: 30px;
+        gap: 20px;
+    }
+
+    .quote-fields {
+        gap: 16px;
+    }
+
+    .quote-fields label {
+        font-size: 16px;
+    }
+
+    .quote-fields input,
+    .quote-fields textarea {
+        font-size: 16px;
+        padding: 12px 14px;
+    }
+
+    .quote-fields textarea {
+        min-height: 110px;
+    }
+
+    .quote-button {
+        padding: 13px 20px;
+        font-size: 17px;
+    }
+}
+
+/* DESKTOP GRANDE (1440px+) */
+@media (min-width: 1440px) {
+    .quote-page {
+        width: min(92%, 850px);
+        margin: 50px auto 70px;
+    }
+
+    .quote-intro h1 {
+        font-size: clamp(36px, 5vw, 52px);
+    }
+
+    .quote-intro > p:last-child {
+        font-size: 20px;
+    }
+
+    .quote-form {
+        padding: 36px;
+        gap: 24px;
+    }
+
+    .quote-fields {
+        gap: 18px;
+    }
+
+    .quote-fields label {
+        font-size: 18px;
+    }
+
+    .quote-fields input,
+    .quote-fields textarea {
+        font-size: 17px;
+        padding: 14px 16px;
+    }
+
+    .quote-fields textarea {
+        min-height: 120px;
+    }
+
+    .quote-button {
+        padding: 14px 24px;
+        font-size: 18px;
+        min-width: 250px;
+    }
+
+    .quote-status {
+        font-size: 17px;
     }
 }

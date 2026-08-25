@@ -1,6 +1,5 @@
 const sheetCsvUrl = "productos.csv";
 
-// Convierte el CSV en objetos, respetando campos entre comillas y saltos de línea.
 function parseCSV(text) {
     const rows = [];
     let row = [];
@@ -8,136 +7,105 @@ function parseCSV(text) {
     let insideQuotes = false;
 
     for (let index = 0; index < text.length; index++) {
-        const character = text[index];
-        const nextCharacter = text[index + 1];
+        const char = text[index];
+        const next = text[index + 1];
 
-        if (character === '"' && insideQuotes && nextCharacter === '"') {
+        if (char === '"' && insideQuotes && next === '"') {
             value += '"';
             index++;
-        } else if (character === '"') {
+        } else if (char === '"') {
             insideQuotes = !insideQuotes;
-        } else if (character === "," && !insideQuotes) {
+        } else if (char === "," && !insideQuotes) {
             row.push(value.trim());
             value = "";
-        } else if ((character === "\n" || character === "\r") && !insideQuotes) {
-            if (character === "\r" && nextCharacter === "\n") index++;
+        } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+            if (char === "\r" && next === "\n") index++;
             row.push(value.trim());
             if (row.some(cell => cell !== "")) rows.push(row);
             row = [];
             value = "";
         } else {
-            value += character;
+            value += char;
         }
     }
 
-        const limit = Number(productsContainer.dataset.limit) || data.length;
     row.push(value.trim());
-        data.slice(0, limit).forEach(product => fragment.append(createProductCard(product)));
     if (rows.length === 0) return [];
 
-    const headers = rows[0].map(header => header.trim());
-    return rows.slice(1).map(columns => {
-        const product = {};
-        headers.forEach((header, index) => {
-            product[header] = columns[index] || "";
-        });
-        return product;
-    });
+    const headers = rows[0].map(h => h.trim());
+    return rows.slice(1).map(cols => Object.fromEntries(headers.map((h, i) => [h, cols[i] || ""])));
 }
 
 function formatPrice(value) {
-    const rawValue = String(value ?? "").trim();
-    const numericPrice = Number(rawValue);
-    if (!rawValue || !Number.isFinite(numericPrice) || numericPrice < 0) {
-        return "Consultar precio";
-    }
-    return `$${numericPrice.toLocaleString("es-CO")}`;
+    const num = Number(String(value ?? "").trim());
+    if (!num || !Number.isFinite(num) || num < 0) return "Consultar precio";
+    return `$${num.toLocaleString("es-CO")}`;
 }
 
 function createProductCard(product) {
     const card = document.createElement("article");
     card.className = "card-product";
 
-    const image = document.createElement("img");
-    image.src = product.image || "images/cloud-upload-signal.svg";
-    image.alt = product.name || "Alfombra";
-    image.loading = "lazy";
+    const img = document.createElement("img");
+    img.src = product.image || "images/cloud-upload-signal.svg";
+    img.alt = product.name || "Alfombra";
+    img.loading = "lazy";
 
     const details = document.createElement("div");
     details.innerHTML = `
-        <h3 class="title-product"></h3>
-        <p class="description-product"></p>
-        <p class="dimensions"></p>
-        <p class="price"></p>
+        <h3 class="title-product">${product.name}</h3>
+        <p class="description-product">${product.description}</p>
+        <p class="dimensions">${product.dimensions}</p>
+        <p class="price">${formatPrice(product.price)}</p>
     `;
-    details.querySelector(".title-product").textContent = product.name;
-    details.querySelector(".description-product").textContent = product.description;
-    details.querySelector(".dimensions").textContent = product.dimensions;
 
-    const price = details.querySelector(".price");
-    price.textContent = formatPrice(product.price);
+    const link = document.createElement("a");
+    link.className = "product-whatsapp";
+    link.href = `https://wa.me/573209162439?text=${encodeURIComponent(
+        `Quiero esta alfombra: ${product.name}. Descripción: ${product.description}. Medidas: ${product.dimensions}. Precio: ${formatPrice(product.price)}.`
+    )}`;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "WhatsApp";
+    details.append(link);
 
-    const whatsappLink = document.createElement("a");
-    whatsappLink.className = "product-whatsapp";
-    const productPrice = formatPrice(product.price);
-    const message = [
-        `Quiero esta alfombra: ${product.name || "Alfombra personalizada"}.`,
-        `Descripción: ${product.description || "Sin descripción"}.`,
-        `Medidas: ${product.dimensions || "Por definir"}.`,
-        `Precio: ${productPrice}.`
-    ].join(" ");
-    whatsappLink.href = `https://wa.me/573209162439?text=${encodeURIComponent(message)}`;
-    whatsappLink.target = "_blank";
-    whatsappLink.rel = "noopener noreferrer";
-    whatsappLink.textContent = "WhatsApp";
-
-    details.append(whatsappLink);
-    card.append(image, details);
+    card.append(img, details);
     return card;
 }
 
 async function loadProducts() {
-    const productsContainer = document.querySelector(".products");
-    if (!productsContainer) return;
+    const container = document.querySelector(".products");
+    if (!container) return;
 
     try {
-        const response = await fetch(`${sheetCsvUrl}?v=${Date.now()}`, {
-            cache: "no-store"
-        });
-        if (!response.ok) {
-            throw new Error(`No se pudo cargar el catálogo (${response.status})`);
-        }
-        const data = parseCSV(await response.text());
-        if (!data.length) throw new Error("El catálogo no contiene productos.");
+        const res = await fetch(`${sheetCsvUrl}?v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`Error: ${res.status}`);
+        const data = parseCSV(await res.text());
+        if (!data.length) throw new Error("Catálogo vacío");
         const fragment = document.createDocumentFragment();
-        data.forEach(product => fragment.append(createProductCard(product)));
-        productsContainer.replaceChildren(fragment);
-    } catch (error) {
-        console.error("Error al cargar el catálogo:", error);
-        // Conserva las tarjetas generadas en HTML como respaldo si el CSV no responde.
+        data.forEach(p => fragment.append(createProductCard(p)));
+        container.replaceChildren(fragment);
+    } catch (e) {
+        console.error(e);
     }
 }
 
 function setupMenu() {
-    const menuToggle = document.querySelector(".menu-toggle");
-    const mobileNav = document.querySelector(".navbar-mobile");
-    if (!menuToggle || !mobileNav) return;
+    const toggle = document.querySelector(".menu-toggle");
+    const nav = document.querySelector(".navbar-mobile");
+    if (!toggle || !nav) return;
 
-    const closeMenu = () => {
-        menuToggle.setAttribute("aria-expanded", "false");
-        menuToggle.setAttribute("aria-label", "Abrir menú");
-    };
-    menuToggle.addEventListener("click", () => {
-        const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
-        menuToggle.setAttribute("aria-expanded", String(!isOpen));
-        menuToggle.setAttribute("aria-label", isOpen ? "Abrir menú" : "Cerrar menú");
+    const close = () => toggle.setAttribute("aria-expanded", "false");
+    toggle.addEventListener("click", () => {
+        const open = toggle.getAttribute("aria-expanded") === "true";
+        toggle.setAttribute("aria-expanded", !open);
     });
-    mobileNav.querySelectorAll("a").forEach(link => link.addEventListener("click", closeMenu));
-    document.addEventListener("click", event => {
-        if (!mobileNav.contains(event.target) && !menuToggle.contains(event.target)) closeMenu();
+    nav.querySelectorAll("a").forEach(a => a.addEventListener("click", close));
+    document.addEventListener("click", e => {
+        if (!nav.contains(e.target) && !toggle.contains(e.target)) close();
     });
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape") closeMenu();
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape") close();
     });
 }
 
@@ -146,29 +114,25 @@ function setupBenefitsSlider() {
     const dots = document.querySelectorAll(".benefits-dots button");
     if (!slider || !dots.length) return;
 
-    const updateDots = () => {
-        const activeIndex = Math.round(slider.scrollLeft / slider.clientWidth);
-        dots.forEach((dot, index) => {
-            dot.classList.toggle("active", index === activeIndex);
-            dot.toggleAttribute("aria-current", index === activeIndex);
-        });
+    const update = () => {
+        const idx = Math.round(slider.scrollLeft / slider.clientWidth);
+        dots.forEach((d, i) => d.classList.toggle("active", i === idx));
     };
-    dots.forEach((dot, index) => dot.addEventListener("click", () => slider.scrollTo({
-        left: index * slider.clientWidth,
+    dots.forEach((d, i) => d.addEventListener("click", () => slider.scrollTo({
+        left: i * slider.clientWidth,
         behavior: "smooth"
     })));
-    slider.addEventListener("scroll", updateDots, { passive: true });
+    slider.addEventListener("scroll", update, { passive: true });
 }
 
 function setupFooter() {
     document.querySelectorAll(".footer-title").forEach(title => {
         const links = title.nextElementSibling;
         if (!links) return;
-
         title.addEventListener("click", () => {
-            const isOpen = title.getAttribute("aria-expanded") === "true";
-            title.setAttribute("aria-expanded", String(!isOpen));
-            links.classList.toggle("is-open", !isOpen);
+            const open = title.getAttribute("aria-expanded") === "true";
+            title.setAttribute("aria-expanded", !open);
+            links.classList.toggle("is-open", !open);
         });
     });
 }
@@ -179,4 +143,3 @@ document.addEventListener("DOMContentLoaded", () => {
     setupFooter();
     loadProducts();
 });
-

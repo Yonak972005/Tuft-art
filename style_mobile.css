@@ -482,7 +482,7 @@ body::-webkit-scrollbar {
     margin-top: 10px;
     padding: 6px 10px;
     border-radius: 6px;
-    background-color: #25d366;
+    background-color:  #e63946;
     color: #111111;
     font-family: 'Signika', sans-serif;
     font-size: 14px;
@@ -563,6 +563,203 @@ body::-webkit-scrollbar {
 .contact-links a:hover,
 .contact-links a:focus-visible {
     color: #e63946;
+}
+
+/* ===== TABLET (700px - 1200px) ===== */
+@media (min-width: 700px) and (max-width: 1199px) {
+    .navbar {
+        display: block;
+        margin-left: auto;
+        width: auto;
+        overflow: visible;
+    }
+
+    .navbar ul {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 28px;
+        margin: 0;
+        padding: 0 20px;
+        list-style: none;
+        white-space: nowrap;
+        font-size: 14px;
+    }
+
+    .navbar a {
+        font-family: 'Signika', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        color: beige;
+        transition: color 0.2s ease;
+    }
+
+    .navbar a:hover,
+    .navbar a:focus-visible {
+        color: #e63946;
+    }
+
+    .menu-toggle {
+        display: none;
+    }
+
+    .navbar-mobile {
+        display: none;
+    }
+
+    .top-redes {
+        background-color: beige;
+        padding-left: 8px;
+    }
+
+    .top-redes img {
+        filter: brightness(0);
+    }
+
+    .top-redes p {
+        color: black;
+    }
+
+    .left_logo {
+        background: rgb(0, 0, 0);
+    }
+
+    .logo_slogan {
+        color: beige;
+        font-size: 14px;
+    }
+
+    #logo {
+        margin-left: 8px;
+        box-shadow: 0px 0.8px 20px 8px rgba(255, 255, 255, 0.15);
+        border-radius: 100px;
+        width: 50px;
+    }
+
+    .banner img {
+        height: 32vh;
+        object-fit: cover;
+    }
+
+    .banner-content h2 {
+        font-size: 40px;
+    }
+
+    .description {
+        display: block;
+        color: beige;
+        font-size: 18px;
+        font-weight: 500;
+    }
+
+    .benefits {
+        height: auto;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding: 16px 3.2%;
+    }
+
+    .benefit {
+        flex: 0 0 calc(50% - 8px);
+    }
+
+    .benefit-icon {
+        width: 70px;
+        height: 70px;
+        min-width: 70px;
+    }
+
+    .benefit-icon img {
+        width: 35px;
+        height: 35px;
+    }
+
+    .description-var h3 {
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .description-var p {
+        font-size: 15px;
+    }
+
+    .title_works {
+        font-size: 28px;
+        margin-top: 20px;
+    }
+
+    .pasos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+        width: 92%;
+    }
+
+    .paso {
+        padding: 18px;
+    }
+
+    .paso img {
+        width: 72px;
+    }
+
+    .paso h3 {
+        font-size: 18px;
+        margin-bottom: 6px;
+    }
+
+    .paso p {
+        font-size: 16px;
+    }
+
+    .number {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+
+    .products {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        justify-items: center;
+    }
+
+    .card-product {
+        width: 85%;
+    }
+
+    .title-product {
+        font-size: 24px;
+    }
+
+    .products-heading h1 {
+        font-size: 30px;
+    }
+
+    .about-section,
+    .contact-section {
+        width: 88%;
+        padding: 36px 32px;
+    }
+
+    .about-section h2,
+    .contact-section h2 {
+        font-size: 32px;
+    }
+
+    .about-section p:not(.section-kicker),
+    .contact-section p:not(.section-kicker) {
+        font-size: 18px;
+    }
+
+    .contact-links {
+        flex-direction: row;
+        justify-content: center;
+        gap: 20px;
+    }
+
+    .contact-links a {
+        font-size: 16px;
+    }
 }
 
 

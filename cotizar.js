@@ -12,18 +12,12 @@ function getQuoteData() {
     const formData = new FormData(quoteForm);
     return {
         name: formData.get("customerName").trim(),
-        email: formData.get("customerEmail").trim(),
         phone: formData.get("customerPhone").trim(),
         message: formData.get("message").trim()
     };
 }
 
 function validateContactData(data) {
-    const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email);
-    if (!emailIsValid) {
-        return "Escribe un correo electrónico válido.";
-    }
-
     const normalizedPhone = data.phone.replace(/[\s()-]/g, "");
     if (!/^(?:\+?57)?3\d{9}$/.test(normalizedPhone)) {
         return "Escribe un teléfono colombiano válido de 10 dígitos.";
@@ -36,7 +30,7 @@ function validateImage(file) {
     // La dimensión se verifica en el navegador antes de enviar el archivo al servidor.
     return new Promise((resolve, reject) => {
         if (!file) {
-            reject("Selecciona una imagen para enviarla por correo.");
+            reject("Selecciona una imagen para enviarla por WhatsApp.");
             return;
         }
 
@@ -46,8 +40,8 @@ function validateImage(file) {
             return;
         }
 
-        if (file.size > 10 * 1024 * 1024) {
-            reject("La imagen no puede superar los 10 MB.");
+        if (file.size > 4 * 1024 * 1024) {
+            reject("La imagen no puede superar los 4 MB.");
             return;
         }
 
@@ -115,7 +109,7 @@ quoteForm.addEventListener("submit", async (event) => {
         const result = await response.json();
 
         if (!response.ok) throw new Error(result.error || "No se pudo enviar la cotización.");
-        statusMessage.textContent = "Cotización enviada correctamente por correo y WhatsApp.";
+        statusMessage.textContent = "Cotización enviada correctamente por WhatsApp.";
         quoteForm.reset();
         imagePreview.textContent = "Selecciona una imagen";
     } catch (error) {

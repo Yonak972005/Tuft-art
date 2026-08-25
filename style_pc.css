@@ -215,6 +215,28 @@
 
 }
 
+.about-section,
+.contact-section {
+    width: 94%;
+    padding: 42px 32px;
+}
+
+.about-section h2,
+.contact-section h2 {
+    font-size: 36px;
+}
+
+.about-section p:not(.section-kicker),
+.contact-section p:not(.section-kicker) {
+    font-size: 19px;
+}
+
+.contact-links {
+    flex-direction: row;
+    justify-content: center;
+    gap: 36px;
+}
+
 /* TV / PANTALLAS GRANDES
 1441px en adelante
 */

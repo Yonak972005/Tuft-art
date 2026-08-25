@@ -6,10 +6,15 @@ export const config = {
     }
 };
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
 const MIN_IMAGE_SIZE = 1200;
 const MAX_MESSAGE_LENGTH = 500;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const REQUIRED_ENV_VARS = [
+    "WHATSAPP_PHONE_NUMBER_ID",
+    "WHATSAPP_ACCESS_TOKEN",
+    "WHATSAPP_TO"
+];
 
 // Lee dimensiones básicas sin guardar la imagen en disco ni depender de un conversor externo.
 function getImageDimensions(buffer, mimeType) {
@@ -83,12 +88,8 @@ function parseMultipart(request) {
 }
 
 function validateRequest(fields, image) {
-    if (!fields.customerName || !fields.customerEmail || !fields.customerPhone || !fields.message || !image) {
+    if (!fields.customerName || !fields.customerPhone || !fields.message || !image) {
         return "Todos los datos y la imagen son obligatorios.";
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(fields.customerEmail)) {
-        return "El correo no es válido.";
     }
 
     const phone = fields.customerPhone.replace(/[\s()-]/g, "");
@@ -105,7 +106,7 @@ function validateRequest(fields, image) {
     }
 
     if (image.buffer.length > MAX_FILE_SIZE) {
-        return "La imagen no puede superar los 10 MB.";
+        return "La imagen no puede superar los 4 MB.";
     }
 
     const dimensions = getImageDimensions(image.buffer, image.mimeType);
@@ -124,36 +125,26 @@ function buildMessage(fields) {
         "Hola, quiero cotizar una alfombra.",
         "",
         `Nombre: ${fields.customerName}`,
-        `Correo: ${fields.customerEmail}`,
         `Teléfono: ${fields.customerPhone}`,
         `Idea: ${fields.message}`
     ].join("\n");
 }
 
-async function sendEmail(fields, image) {
-    const response = await fetch("https://api.resend.com/emails", {
+async function sendWhatsApp(message, image) {
+    const graphUrl = `https://graph.facebook.com/v21.0/${process.env.WHATSAPP_PHONE_NUMBER_ID}`;
+    const mediaForm = new FormData();
+    mediaForm.append("messaging_product", "whatsapp");
+    mediaForm.append("file", new Blob([image.buffer], { type: image.mimeType }), image.filename);
+
+    const mediaResponse = await fetch(`${graphUrl}/media`, {
         method: "POST",
-        headers: {
-            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            from: process.env.RESEND_FROM_EMAIL,
-            to: [process.env.QUOTE_EMAIL_TO],
-            subject: `Cotización de alfombra - ${fields.customerName}`,
-            text: `${buildMessage(fields)}\n\nImagen adjunta: ${image.filename}`,
-            attachments: [{
-                filename: image.filename,
-                content: image.buffer.toString("base64")
-            }]
-        })
+        headers: { Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}` },
+        body: mediaForm
     });
+    if (!mediaResponse.ok) throw new Error("No se pudo subir la imagen a WhatsApp.");
 
-    if (!response.ok) throw new Error("No se pudo enviar el correo.");
-}
-
-async function sendWhatsApp(message) {
-    const response = await fetch(`https://graph.facebook.com/v21.0/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
+    const media = await mediaResponse.json();
+    const response = await fetch(`${graphUrl}/messages`, {
         method: "POST",
         headers: {
             Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}`,
@@ -162,8 +153,8 @@ async function sendWhatsApp(message) {
         body: JSON.stringify({
             messaging_product: "whatsapp",
             to: process.env.WHATSAPP_TO,
-            type: "text",
-            text: { body: message }
+            type: "image",
+            image: { id: media.id, caption: message }
         })
     });
 
@@ -178,9 +169,16 @@ export default async function handler(request, response) {
     }
 
     try {
+        const missingEnvVars = REQUIRED_ENV_VARS.filter((name) => !process.env[name]);
+        if (missingEnvVars.length > 0) {
+            console.error("Faltan variables de entorno:", missingEnvVars.join(", "));
+            response.status(500).json({ error: "El servicio de cotizaciones no está configurado." });
+            return;
+        }
+
         const { fields, image, fileTooLarge } = await parseMultipart(request);
         if (fileTooLarge) {
-            response.status(400).json({ error: "La imagen no puede superar los 10 MB." });
+            response.status(400).json({ error: "La imagen no puede superar los 4 MB." });
             return;
         }
 
@@ -191,7 +189,7 @@ export default async function handler(request, response) {
         }
 
         const message = buildMessage(fields);
-        await Promise.all([sendEmail(fields, image), sendWhatsApp(message)]);
+        await sendWhatsApp(message, image);
         response.status(200).json({ ok: true });
     } catch (error) {
         console.error(error);

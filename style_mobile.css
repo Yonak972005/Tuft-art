@@ -141,6 +141,11 @@ Diseño base
     color: #e63946;
 }
 
+.navbar a[href*="sobre-nosotros"],
+.navbar-mobile a[href*="sobre-nosotros"] {
+    display: none;
+}
+
 .menu-toggle {
     display: flex;
     position: relative;
@@ -479,6 +484,75 @@ Diseño base
     font-family: 'Fredoka', sans-serif;
     font-size: 20px;
     font-weight: 700;
+}
+
+.about-section,
+.contact-section {
+    width: 90%;
+    margin: 32px auto 0;
+    padding: 28px 22px;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.about-section {
+    background-color: #fff4d6;
+}
+
+.contact-section {
+    margin-bottom: 32px;
+    background-color: #111111;
+    color: #ffffff;
+}
+
+.about-content,
+.contact-content {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.section-kicker {
+    margin: 0 0 6px;
+    color: #e63946;
+    font-family: 'Signika', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.about-section h2,
+.contact-section h2 {
+    margin: 0 0 12px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 28px;
+}
+
+.about-section p:not(.section-kicker),
+.contact-section p:not(.section-kicker) {
+    margin: 0 auto 10px;
+    font-family: 'Signika', sans-serif;
+    font-size: 17px;
+    line-height: 1.45;
+}
+
+.contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.contact-links a {
+    color: #fff4d6;
+    font-family: 'Signika', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.contact-links a:hover,
+.contact-links a:focus-visible {
+    color: #e63946;
 }
 
 /* TABLET

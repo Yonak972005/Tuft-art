@@ -155,9 +155,23 @@ function setupBenefitsSlider() {
     slider.addEventListener("scroll", updateDots, { passive: true });
 }
 
+function setupFooter() {
+    document.querySelectorAll(".footer-title").forEach(title => {
+        const links = title.nextElementSibling;
+        if (!links) return;
+
+        title.addEventListener("click", () => {
+            const isOpen = title.getAttribute("aria-expanded") === "true";
+            title.setAttribute("aria-expanded", String(!isOpen));
+            links.classList.toggle("is-open", !isOpen);
+        });
+    });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     setupMenu();
     setupBenefitsSlider();
+    setupFooter();
     loadProducts();
 });
 

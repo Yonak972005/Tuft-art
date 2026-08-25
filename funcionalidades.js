@@ -44,6 +44,15 @@ function parseCSV(text) {
     });
 }
 
+function formatPrice(value) {
+    const rawValue = String(value ?? "").trim();
+    const numericPrice = Number(rawValue);
+    if (!rawValue || !Number.isFinite(numericPrice) || numericPrice < 0) {
+        return "Consultar precio";
+    }
+    return `$${numericPrice.toLocaleString("es-CO")}`;
+}
+
 function createProductCard(product) {
     const card = document.createElement("article");
     card.className = "card-product";
@@ -65,15 +74,11 @@ function createProductCard(product) {
     details.querySelector(".dimensions").textContent = product.dimensions;
 
     const price = details.querySelector(".price");
-    price.textContent = product.price
-        ? `$${Number(product.price).toLocaleString("es-CO")}`
-        : "Consultar precio";
+    price.textContent = formatPrice(product.price);
 
     const whatsappLink = document.createElement("a");
     whatsappLink.className = "product-whatsapp";
-    const productPrice = product.price
-        ? `$${Number(product.price).toLocaleString("es-CO")}`
-        : "Consultar precio";
+    const productPrice = formatPrice(product.price);
     const message = [
         `Quiero esta alfombra: ${product.name || "Alfombra personalizada"}.`,
         `Descripción: ${product.description || "Sin descripción"}.`,
@@ -102,6 +107,7 @@ async function loadProducts() {
             throw new Error(`No se pudo cargar el catálogo (${response.status})`);
         }
         const data = parseCSV(await response.text());
+        if (!data.length) throw new Error("El catálogo no contiene productos.");
         // Inicio limita la cantidad con data-limit; catálogo no establece límite.
         const limit = Number(productsContainer.dataset.limit) || data.length;
         const fragment = document.createDocumentFragment();

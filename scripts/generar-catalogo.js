@@ -55,8 +55,9 @@ function escapeHtml(value = "") {
 }
 
 function renderProduct(product) {
-    const numericPrice = Number(product.price);
-    const price = Number.isFinite(numericPrice) && numericPrice >= 0
+    const rawPrice = String(product.price ?? "").trim();
+    const numericPrice = Number(rawPrice);
+    const price = rawPrice && Number.isFinite(numericPrice) && numericPrice >= 0
         ? `$${numericPrice.toLocaleString("es-CO")}`
         : "Consultar precio";
     const message = [

@@ -30,8 +30,9 @@ function parseCSV(text) {
         }
     }
 
+        const limit = Number(productsContainer.dataset.limit) || data.length;
     row.push(value.trim());
-    if (row.some(cell => cell !== "")) rows.push(row);
+        data.slice(0, limit).forEach(product => fragment.append(createProductCard(product)));
     if (rows.length === 0) return [];
 
     const headers = rows[0].map(header => header.trim());
@@ -108,10 +109,8 @@ async function loadProducts() {
         }
         const data = parseCSV(await response.text());
         if (!data.length) throw new Error("El catálogo no contiene productos.");
-        // Inicio limita la cantidad con data-limit; catálogo no establece límite.
-        const limit = Number(productsContainer.dataset.limit) || data.length;
         const fragment = document.createDocumentFragment();
-        data.slice(0, limit).forEach(product => fragment.append(createProductCard(product)));
+        data.forEach(product => fragment.append(createProductCard(product)));
         productsContainer.replaceChildren(fragment);
     } catch (error) {
         console.error("Error al cargar el catálogo:", error);

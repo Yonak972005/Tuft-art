@@ -78,21 +78,30 @@ async function loadProducts() {
     if (!container) return; 
 
     try { 
-        const res = await fetch(`${sheetCsvUrl}?v=${Date.now()}`, { cache: "no-store" }); 
+        const res = await fetch(`${sheetCsvUrl}?v=${Date.now()}`, { 
+            cache: "no-store" 
+        }); 
+
         if (!res.ok) throw new Error(`Error: ${res.status}`); 
 
         const data = parseCSV(await res.text()); 
+
         if (!data.length) throw new Error("Catálogo vacío"); 
 
-        const limit = Number(container.dataset.limit);
+        const limit = container.dataset.limit;
+
+        const products = limit
+            ? data.slice(0, Number(limit))
+            : data;
 
         const fragment = document.createDocumentFragment(); 
 
-        data.slice(0, limit).forEach(p => {
+        products.forEach(p => {
             fragment.append(createProductCard(p));
         });
 
         container.replaceChildren(fragment); 
+
     } catch (e) { 
         console.error(e); 
     } 

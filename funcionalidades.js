@@ -25,7 +25,7 @@ function parseCSV(text) {
             row = [];
             value = "";
         } else {
-            value += char;1
+            value += char;
         }
     }
 
@@ -52,12 +52,26 @@ function createProductCard(product) {
     img.loading = "lazy";
 
     const details = document.createElement("div");
-    details.innerHTML = `
-        <h3 class="title-product">${product.name}</h3>
-        <p class="description-product">${product.description}</p>
-        <p class="dimensions">${product.dimensions}</p>
-        <p class="price">${formatPrice(product.price)}</p>
-    `;
+
+    // Se crean los elementos individualmente para evitar
+    // interpretar como HTML los datos provenientes del CSV.
+    const title = document.createElement("h3");
+    title.className = "title-product";
+    title.textContent = product.name || "";
+
+    const description = document.createElement("p");
+    description.className = "description-product";
+    description.textContent = product.description || "";
+
+    const dimensions = document.createElement("p");
+    dimensions.className = "dimensions";
+    dimensions.textContent = product.dimensions || "";
+
+    const price = document.createElement("p");
+    price.className = "price";
+    price.textContent = formatPrice(product.price);
+
+    details.append(title, description, dimensions, price);
 
     const link = document.createElement("a");
     link.className = "product-whatsapp";
